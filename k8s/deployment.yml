@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: express-deployment
+  labels:
+    app: express
+spec:                     
+  # 2 pods are created
+  replicas: 2
+  selector:
+    matchLabels:
+      app: express
+  template:
+    metadata:
+      labels:
+        app: express
+    spec:
+      containers:
+      - name: express-container
+      # Image name saved in docker
+        image: iphat/kubernetes_express:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 3000  
+        resources:
+          limits:
+            memory: "128Mi"
+            #  one container use max 500 millicors
+            cpu: "500m"        
+          requests:
+            memory: "64Mi"
+            cpu: "250m"
+
+
+          # Image name saved in docker
+          #  one container use max 500 millicors

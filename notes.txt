@@ -1,0 +1,186 @@
+DOCKER commands used in this folder
+
+Use this command to build an image in docker -
+   - docker build . -t kubernetes_express:latest
+
+use command to run container -
+   - docker run -p 3000:3000 kubernetes_express
+
+use command to check current running container and its detail - 
+   -  docker ps
+
+Now copy the containerID from container detail 
+
+use command to stop the container - 
+    - docker stop 23cf498ce47c(id)
+
+use command to remove the container -
+    - docker rm 23cf498ce47c(id)  
+
+------------------------------------------------------------------------
+
+KUBERNETES 
+
+Cluster  = Apartment Society
+Node     = Building
+Pod      = Flat
+Container = Person living inside flat
+
+
+   Cluster > Nodes > Pods > Containers
+
+
+what is kubernetes -
+   Kubernetes is an open‑source system developed by Google that automates the deployment, scaling, and management of containerized applications.    
+
+   - In kubernates pod/container both are same littile bit same
+
+   In kubernetes have "Deployment" named component and its work is to manage pods - 
+      - it tells pods are made up of which image , how much CPU & RAM it need,  replica (how many containers are made up of an image):2,
+
+    
+ Containers/pods have one problem they crashed anytime , so they get id     
+----------------------------------------------------------------------
+ service-
+  Service is used to provide a stable network connection to access Pods.  
+
+    - Since Pods can: crash, restart, get new IP addresses
+
+    - so a Service gives them: a fixed IP, a fixed DNS name
+
+    - so other applications can communicate reliably.
+
+ * Service automatically routes traffic to the correct Pod.
+
+------------------------------------------------------------------------
+
+Ingress -
+  Ingress are only rules 
+  Ingress in Kubernetes manages external HTTP/HTTPS traffic and routes requests to the correct services inside the cluster.
+
+  ex - If req coming for /api/auth Ingress pass this req to auth service 
+ 
+ Ingress controller -
+   It implements that ingress rules
+
+-------------------------------------------------------------------------
+
+CLUSTER -
+
+Cluster → Complete Kubernetes system
+Control Plane → Brain
+Worker Nodes → Machines that run apps
+Pods → Smallest deployable units
+Containers → Actual running applications inside Pods
+
+                 Kubernetes Cluster
+        ┌──────────────────────────┐
+        │      Control Plane       │
+        │  (Manages everything)    │
+        └──────────┬───────────────┘
+                   │
+     ┌─────────────┼─────────────┐
+     │             │             │
+┌─────────┐  ┌─────────┐  ┌─────────┐
+│ Worker  │  │ Worker  │  │ Worker  │
+│ Node 1  │  │ Node 2  │  │ Node 3  │
+└─────────┘  └─────────┘  └─────────┘
+     │             │             │
+   Pods          Pods          Pods
+
+
+------------------------------------------------------------------------
+
+check kubernetes version - 
+  kubectl version
+
+check kubernetes nodes -
+  kubectl get nodes  
+
+------------------------------------------------------------------------
+
+Deployment.yml - Manages pods
+
+1 core = 1000 milicores  (Acc. to kubernetes)
+
+-----------------------------------------------------------------------
+
+kubernetes commands - 
+  
+   kubectl version - check version
+
+   kubectl get nodes - list all the nodes in your Kubernetes cluster
+
+   ls - command ls is a basic Linux/Unix command used to list the contents of a directory.
+
+   kubectl apply -f ./k8s/deployment.yml - deploy the "deployment.yml" file
+
+After this 2 pods are created at Kubernetes cluster but now service work is to provide the traffic to the pods 
+-------------------------------------------------------------------------
+
+
+Here service is not exists till now , so create the service - 
+
+ - create service file
+     k8s > service.yml 
+
+ - use command - kubectl apply -f ./k8s/service.yml
+  
+ - Now new service is created , if any traffic come across to the service it forwarded the traffic to the pods
+
+ - And Ingress controller provide the traffic to the service
+
+---------------------------------------------------------------------
+
+Flow of traffic in kubernetes -
+  User > Ingress controller(nginx) > service > pods(pod1, pod2)
+
+Now create Ingress  
+
+--------------------------------------------------------------------
+
+Ingress -
+
+  k8s > ingress.yml
+
+  Ingress is only the rules it tells where traffic should go 
+
+Ingress controller -
+  - It actually receives and forwards external traffic to the correct service.
+  - There is no need to create file for ingress controller just use the command and it install the ingress controller on the local kuber 
+      command - kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.12.1/deploy/static/provider/cloud/deploy.yaml
+
+  - Now ingress controller is created at kuber
+  
+  - But the Ingress Controller still does not know:
+   • where traffic should go
+   • which service should handle requests
+
+- For this, we created Ingress Rules(ingress.yml).
+- The Ingress Controller reads these rules and forwards traffic accordingly.
+- command to run ingress.yml file
+      command - kubectl apply -f ./k8s/ingress.yml
+
+
+If face error creating a ingress so use these commands step by step  - 
+ 1- kubectl delete -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.12.1/deploy/static/provider/cloud/deploy.yaml    
+
+ 2- kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
+
+ 3-   kubectl get pods -n ingress-nginx
+
+ 4-  kubectl get pods -n ingress-nginx
+     If  1/1  Running 
+     then
+
+ 5- kubectl apply -f ./k8s/ingress.yml    
+
+-------------------------------------------------------------------------
+
+Browser -
+  check service - http://localhost
+
+  If its not running on "http://localhost" then use command - 
+     -  kubectl port-forward service/express-service 3000:80 
+
+  Now run   -    http://localhost:3000/
